@@ -1,0 +1,26 @@
+name: Publish APK
+
+on:
+  push:
+    branches: [ main ]
+    paths: [ 'RatFi-Mail.apk', 'version.txt' ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read version
+        id: v
+        run: echo "version=$(cat version.txt | tr -d '[:space:]')" >> "$GITHUB_OUTPUT"
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.v.outputs.version }}
+          name: RatFi Mail v${{ steps.v.outputs.version }}
+          body: RatFi Mail for Android. Download RatFi-Mail.apk below.
+          make_latest: true
+          files: RatFi-Mail.apk
